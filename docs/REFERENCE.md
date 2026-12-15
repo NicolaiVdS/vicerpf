@@ -377,8 +377,10 @@ UTF-8. A refusal names the file and says what to give instead.
   element) or a resource. Earlier builds showed member type 48 as one number and 50 as two (they are
   two and three floats): such a value applies unedited, and is refused when edited. A value is taken
   by its place, so what is not a value is checked against the entry and refused with the member and
-  line: a tag that is not the member's (its name, or `_0x` and its hash), a changed `n` or `type`, an
-  element added or dropped. So is a number its member cannot hold: an integer or enum past its width
+  line: a tag that is not the member's (its name, or `_0x` and its hash), a changed `type`, an
+  element added or dropped. Items may be added to an array or a map (copy an `<Item>`, raise `n`),
+  anywhere in it (a sorted map's new key at its place); the old items stay in the file, unused. Seen
+  in game: the colour table (`aeedada88c420773.zmt`) with 8 colours added to its 1,010. So is a number its member cannot hold: an integer or enum past its width
   (with the range), a float past ±3.4e38 (±65,504 for a 16-bit float), which would become infinity.
 - `<entry>.xml` of an RBF0 file: the file is written again whole from the XML, so values, strings,
   text and attributes change, and elements can be added or removed. An attribute's string holds up to
@@ -387,6 +389,10 @@ UTF-8. A refusal names the file and says what to give instead.
   a version word; `<rbf version>` is 1 or absent, as in the game's files. What it does not take is
   refused with the element and line: text beside child elements outside `<rbf-text>`, a value of the
   wrong kind, elements nested more than 256 deep. All 1,493 come back byte for byte unedited.
+- A file that names no entry is added under its path's name (`data.rpf/7586dd004de05e68.rpf/phone/app_x/flow/app_x.zmt`
+  is name64 of `phone/app_x/flow/app_x`, type `zmt`); RBF0 XML (`<rbf>`, as `convert` writes it) is added
+  as the RBF0 file it describes, named without `.xml`. Seen in game: a phone app's flow and screen
+  added this way opened from the launcher.
 - `<entry>.json`: a text table's texts by label. Changed texts go at the end of the last string page
   (a table keeps up to 1 MiB of text per page). A label the table does not have is added (by its name,
   which is hashed with joaat as the game's scripts hash it, or as `0x` and 8 hex digits), up to 7/8 of
@@ -422,7 +428,10 @@ UTF-8. A refusal names the file and says what to give instead.
   image as above. Its chunks are written again as zlib; every other texture keeps its stored bytes. An
   unedited PNG changes nothing: `ttdb_ui.ttpf` (845 MB) comes back byte for byte. `<store>.ttpf/<texture>.dds`
   is taken as a dictionary's DDS is; of the 2,547 store textures read through src/texture.rs (not
-  bcpack-rs), each one's own DDS and PNG change nothing (an ignored test).
+  bcpack-rs), each one's own DDS and PNG change nothing (an ignored test). A PNG for a texture the store
+  does not have adds one under that name, in the form of a texture of the same size (BC7 or BC3 first);
+  a size the store has no readable texture of is refused. Seen in game: three added to `ttdb_ui.ttpf`,
+  drawn by name in a phone screen (each declared in its flow as a tiled texture resource).
 - `<entry>.opus`, or `<entry>/<NNN_hash>.opus` for one sound of a pack: Ogg Opus, mono or stereo as the
   sound was (`ffmpeg -i in.wav -c:a libopus -frame_duration 20 out.opus`). An AWC stream has no place
   for the Opus pre-skip and is read with libopus's 312 samples, so a file of another pre-skip (libopus's
